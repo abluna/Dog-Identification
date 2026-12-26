@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dog Breed Identifier</title>
+<style>
+  :root {
+    --surface-1:      #fcfcfb;
+    --page:           #f9f9f7;
+    --text-primary:   #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted:     #898781;
+    --gridline:       #e1e0d9;
+    --baseline:       #c3c2b7;
+    --border:         rgba(11,11,11,0.10);
+    --series-1:       #2a78d6;
+    --series-1-wash:  rgba(42,120,214,0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface-1:      #1a1a19;
+      --page:           #0d0d0d;
+      --text-primary:   #ffffff;
+      --text-secondary: #c3c2b7;
+      --text-muted:     #898781;
+      --gridline:       #2c2c2a;
+      --baseline:       #383835;
+      --border:         rgba(255,255,255,0.10);
+      --series-1:       #3987e5;
+      --series-1-wash:  rgba(57,135,229,0.14);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--page);
+    color: var(--text-primary);
+  }
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+  h1 {
+    font-size: 24px;
+    margin: 0 0 4px;
+  }
+  .subtitle {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin: 0 0 24px;
+  }
+  .card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .dropzone {
+    border: 2px dashed var(--baseline);
+    border-radius: 10px;
+    padding: 28px;
+    text-align: center;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .dropzone.drag {
+    border-color: var(--series-1);
+    background: var(--series-1-wash);
+  }
+  .dropzone input { display: none; }
+  .row {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .preview-col, .result-col {
+    flex: 1 1 320px;
+    min-width: 280px;
+  }
+  img.preview {
+    width: 100%;
+    max-width: 400px;
+    border-radius: 10px;
+    display: block;
+  }
+  .img-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 6px 0 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  button {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: none;
+    background: var(--series-1);
+    color: #fff;
+    cursor: pointer;
+    margin-top: 16px;
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .hero {
+    margin-bottom: 18px;
+  }
+  .hero-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .hero-value {
+    font-size: 32px;
+    font-weight: 600;
+  }
+  .hero-conf {
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 140px 1fr 56px;
+    align-items: center;
+    gap: 10px;
+    height: 32px;
+  }
+  .bar-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bar-track {
+    position: relative;
+    height: 20px;
+    background: transparent;
+    border-bottom: 1px solid var(--gridline);
+  }
+  .bar-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0;
+    background: var(--series-1);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+  .bar-value {
+    font-size: 13px;
+    color: var(--text-primary);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .toggle-group {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .toggle-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-top: 0;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  .toggle-btn.active {
+    background: var(--series-1);
+    color: #fff;
+    border-color: var(--series-1);
+  }
+  .status {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 10px;
+  }
+  .model-info {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .heatmap-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🐾 Dog Breed Identifier</h1>
+  <p class="subtitle">Upload a photo and the model will predict the breed, plus show a heatmap of where it looked.</p>
+
+  <div class="card">
+    <div class="dropzone" id="dropzone">
+      <div id="dropzone-text">Click to choose a photo, or drag one here</div>
+      <input type="file" id="fileInput" accept="image/*">
+    </div>
+    <button id="predictBtn" disabled>Predict breed</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="card" id="resultCard" style="display:none;">
+    <div class="row">
+      <div class="preview-col">
+        <div class="toggle-group">
+          <button class="toggle-btn active" data-mode="heatmap">Heatmap</button>
+          <button class="toggle-btn" data-mode="original">Original</button>
+        </div>
+        <img class="preview" id="resultImage" alt="Prediction visualization">
+        <div class="heatmap-note">Red/yellow = regions that most influenced the prediction (Grad-CAM on the last conv layer).</div>
+      </div>
+      <div class="result-col">
+        <div class="hero">
+          <div class="hero-label">Top prediction</div>
+          <div class="hero-value" id="topBreed">—</div>
+          <div class="hero-conf" id="topConf"></div>
+        </div>
+        <div id="barList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="model-info" id="modelInfo"></div>
+</div>
+
+<script>
+const dropzone = document.getElementById('dropzone');
+const dropzoneText = document.getElementById('dropzone-text');
+const fileInput = document.getElementById('fileInput');
+const predictBtn = document.getElementById('predictBtn');
+const statusEl = document.getElementById('status');
+const resultCard = document.getElementById('resultCard');
+const resultImage = document.getElementById('resultImage');
+const topBreed = document.getElementById('topBreed');
+const topConf = document.getElementById('topConf');
+const barList = document.getElementById('barList');
+const modelInfo = document.getElementById('modelInfo');
+
+let selectedFile = null;
+let lastResult = null;
+
+fetch('/info').then(r => r.json()).then(info => {
+  modelInfo.textContent =
+    `Model: run ${info.run_name} · epoch ${info.epoch} · val accuracy ${(info.val_acc*100).toFixed(1)}% · ${info.num_breeds} breeds · running on ${info.device}`;
+}).catch(() => {});
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('drag');
+  if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length) setFile(fileInput.files[0]);
+});
+
+function setFile(file) {
+  if (!file.type.startsWith('image/')) {
+    statusEl.textContent = 'Please choose an image file.';
+    return;
+  }
+  selectedFile = file;
+  dropzoneText.textContent = `Selected: ${file.name}`;
+  predictBtn.disabled = false;
+  statusEl.textContent = '';
+  resultCard.style.display = 'none';
+}
+
+predictBtn.addEventListener('click', async () => {
+  if (!selectedFile) return;
+  predictBtn.disabled = true;
+  statusEl.textContent = 'Running model...';
+
+  const form = new FormData();
+  form.append('image', selectedFile);
+
+  try {
+    const res = await fetch('/predict', { method: 'POST', body: form });
+    const data = await res.json();
+    if (!res.ok) {
+      statusEl.textContent = data.error || 'Prediction failed.';
+      predictBtn.disabled = false;
+      return;
+    }
+    lastResult = data;
+    renderResult(data);
+    statusEl.textContent = '';
+  } catch (err) {
+    statusEl.textContent = 'Could not reach the prediction server.';
+  }
+  predictBtn.disabled = false;
+});
+
+function renderResult(data) {
+  resultCard.style.display = 'block';
+  setMode('heatmap');
+
+  const top = data.predictions[0];
+  topBreed.textContent = top.breed;
+  topConf.textContent = `${(top.confidence * 100).toFixed(1)}% confidence`;
+
+  barList.innerHTML = '';
+  data.predictions.forEach(p => {
+    const pct = (p.confidence * 100);
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <div class="bar-label" title="${p.breed}">${p.breed}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <div class="bar-value">${pct.toFixed(1)}%</div>
+    `;
+    barList.appendChild(row);
+  });
+}
+
+document.querySelectorAll('.toggle-btn').forEach(btn => {
+  btn.addEventListener('click', () => setMode(btn.dataset.mode));
+});
+
+function setMode(mode) {
+  document.querySelectorAll('.toggle-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  if (!lastResult) return;
+  const src = mode === 'heatmap' ? lastResult.heatmap_overlay : lastResult.original_image;
+  resultImage.src = `data:image/png;base64,${src}`;
+}
+</script>
+</body>
+</html>
